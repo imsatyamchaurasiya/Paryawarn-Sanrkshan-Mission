@@ -1,0 +1,285 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: PSM Website API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: registration
+    description: PSM registration operations
+  - name: contact
+    description: Contact operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /registrations:
+    post:
+      operationId: createRegistration
+      tags: [registration]
+      summary: Submit a new PSM registration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrationInput"
+      responses:
+        "201":
+          description: Registration submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+        "400":
+          description: Validation error
+    get:
+      operationId: listRegistrations
+      tags: [registration]
+      summary: List all registrations (admin)
+      responses:
+        "200":
+          description: List of registrations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Registration"
+
+  /registrations/{id}:
+    get:
+      operationId: getRegistration
+      tags: [registration]
+      summary: Get a registration by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Registration found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+        "404":
+          description: Not found
+
+  /registrations/stats:
+    get:
+      operationId: getRegistrationStats
+      tags: [registration]
+      summary: Get registration statistics by level
+      responses:
+        "200":
+          description: Statistics summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationStats"
+
+  /contact:
+    post:
+      operationId: submitContact
+      tags: [contact]
+      summary: Submit a contact form message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactInput"
+      responses:
+        "201":
+          description: Message submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactMessage"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Registration:
+      type: object
+      required:
+        - id
+        - registrationId
+        - level
+        - name
+        - fatherOrHusbandName
+        - address
+        - mobile1
+        - education
+        - createdAt
+      properties:
+        id:
+          type: integer
+        registrationId:
+          type: string
+        level:
+          type: string
+          enum: [national, state, district, block]
+        name:
+          type: string
+        fatherOrHusbandName:
+          type: string
+        address:
+          type: string
+        mobile1:
+          type: string
+        mobile2:
+          type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+        education:
+          type: string
+        experience:
+          type: ["string", "null"]
+        aadhaar:
+          type: ["string", "null"]
+        pan:
+          type: ["string", "null"]
+        bankName:
+          type: ["string", "null"]
+        accountNumber:
+          type: ["string", "null"]
+        ifscCode:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        createdAt:
+          type: string
+
+    RegistrationInput:
+      type: object
+      required:
+        - level
+        - name
+        - fatherOrHusbandName
+        - address
+        - mobile1
+        - education
+      properties:
+        level:
+          type: string
+          enum: [national, state, district, block]
+        name:
+          type: string
+        fatherOrHusbandName:
+          type: string
+        address:
+          type: string
+        mobile1:
+          type: string
+        mobile2:
+          type: string
+        whatsapp:
+          type: string
+        education:
+          type: string
+        experience:
+          type: string
+        aadhaar:
+          type: string
+        pan:
+          type: string
+        bankName:
+          type: string
+        accountNumber:
+          type: string
+        ifscCode:
+          type: string
+
+    RegistrationStats:
+      type: object
+      required:
+        - total
+        - national
+        - state
+        - district
+        - block
+        - pending
+        - approved
+      properties:
+        total:
+          type: integer
+        national:
+          type: integer
+        state:
+          type: integer
+        district:
+          type: integer
+        block:
+          type: integer
+        pending:
+          type: integer
+        approved:
+          type: integer
+
+    ContactInput:
+      type: object
+      required:
+        - name
+        - mobile
+        - message
+      properties:
+        name:
+          type: string
+        mobile:
+          type: string
+        email:
+          type: string
+        subject:
+          type: string
+        message:
+          type: string
+
+    ContactMessage:
+      type: object
+      required:
+        - id
+        - name
+        - mobile
+        - message
+        - createdAt
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        mobile:
+          type: string
+        email:
+          type: ["string", "null"]
+        subject:
+          type: ["string", "null"]
+        message:
+          type: string
+        createdAt:
+          type: string
